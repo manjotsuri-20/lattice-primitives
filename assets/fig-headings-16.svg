@@ -1,0 +1,50 @@
+<svg viewBox="0 0 340 340" role="img" aria-label="16 headings from a 5 by 5 square">
+<rect x="50" y="50" width="240" height="240" fill="none" class="faint" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="170" y1="170" x2="290" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="230" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="230" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="110" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="110" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="170" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="170" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="170" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="170" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="110" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="110" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="230" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="230" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="50" class="a" stroke-width="1.6"/>
+<circle cx="50" cy="290" r="4.5" class="fa"/>
+<circle cx="50" cy="230" r="4.5" class="fa"/>
+<circle cx="50" cy="170" r="4.5" class="fa"/>
+<circle cx="50" cy="110" r="4.5" class="fa"/>
+<circle cx="50" cy="50" r="4.5" class="fa"/>
+<circle cx="110" cy="290" r="4.5" class="fa"/>
+<circle cx="110" cy="230" r="2.5" class="fm"/>
+<circle cx="110" cy="170" r="2.5" class="fm"/>
+<circle cx="110" cy="110" r="2.5" class="fm"/>
+<circle cx="110" cy="50" r="4.5" class="fa"/>
+<circle cx="170" cy="290" r="4.5" class="fa"/>
+<circle cx="170" cy="230" r="2.5" class="fm"/>
+<circle cx="170" cy="170" r="2.5" class="fm"/>
+<circle cx="170" cy="110" r="2.5" class="fm"/>
+<circle cx="170" cy="50" r="4.5" class="fa"/>
+<circle cx="230" cy="290" r="4.5" class="fa"/>
+<circle cx="230" cy="230" r="2.5" class="fm"/>
+<circle cx="230" cy="170" r="2.5" class="fm"/>
+<circle cx="230" cy="110" r="2.5" class="fm"/>
+<circle cx="230" cy="50" r="4.5" class="fa"/>
+<circle cx="290" cy="290" r="4.5" class="fa"/>
+<circle cx="290" cy="230" r="4.5" class="fa"/>
+<circle cx="290" cy="170" r="4.5" class="fa"/>
+<circle cx="290" cy="110" r="4.5" class="fa"/>
+<circle cx="290" cy="50" r="4.5" class="fa"/>
+<circle cx="170" cy="170" r="5" class="ff"/>
+<text x="298" y="174">0°</text>
+<text x="298" y="114">26.57°</text>
+<text x="284" y="40">45°</text>
+<text x="216" y="40">63.43°</text>
+<text x="160" y="40">90°</text>
+</svg>

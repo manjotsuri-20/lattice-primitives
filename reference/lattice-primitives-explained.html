@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice Primitives Explained</title>
+<style>
+/* Shared course stylesheet. reference/*.html inline a copy so they stay single-file shareable;
+   keep the two in sync when editing (see NOTES.md). */
+:root {
+  --bg: #fdfcf9;
+  --fg: #1f2328;
+  --muted: #5f6670;
+  --rule: #dcd8cf;
+  --accent: #1f5fa8;
+  --accent-soft: #e6eef8;
+  --good: #1d7a43;
+  --good-soft: #e3f3e9;
+  --bad: #b3261e;
+  --bad-soft: #fbe7e5;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --code-bg: #f3f1ec;
+  --fig-line: #1f2328;
+  --fig-a: #1f5fa8;
+  --fig-b: #c2410c;
+  --fig-c: #1d7a43;
+  --fig-faint: #b9b4a9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181c;
+    --fg: #e6e3dc;
+    --muted: #a3a8b0;
+    --rule: #33363d;
+    --accent: #7fb0ec;
+    --accent-soft: #1c2a3b;
+    --good: #6cc792;
+    --good-soft: #17301f;
+    --bad: #f08a80;
+    --bad-soft: #3a1c1a;
+    --warn: #e5b45a;
+    --warn-soft: #362a12;
+    --code-bg: #22252b;
+    --fig-line: #e6e3dc;
+    --fig-a: #7fb0ec;
+    --fig-b: #f59e6b;
+    --fig-c: #6cc792;
+    --fig-faint: #5a5e66;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16181c; --fg: #e6e3dc; --muted: #a3a8b0; --rule: #33363d; --accent: #7fb0ec;
+  --accent-soft: #1c2a3b; --good: #6cc792; --good-soft: #17301f; --bad: #f08a80; --bad-soft: #3a1c1a;
+  --warn: #e5b45a; --warn-soft: #362a12; --code-bg: #22252b; --fig-line: #e6e3dc; --fig-a: #7fb0ec;
+  --fig-b: #f59e6b; --fig-c: #6cc792; --fig-faint: #5a5e66;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 96px; }
+h1, h2, h3 { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.25; }
+h1 { font-size: 2rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; margin: 2.6rem 0 .6rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin: 1.8rem 0 .4rem; }
+p, li { max-width: 68ch; }
+a { color: var(--accent); }
+.subtitle { color: var(--muted); font-style: italic; margin: 0 0 1.5rem; }
+.meta { color: var(--muted); font-size: .85rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+code, pre, kbd { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); padding: 12px 14px; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+
+.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif; font-size: 1.05em; }
+.eq { display: block; text-align: center; margin: 1rem 0; font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.12em; overflow-x: auto; }
+
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .9rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.table-wrap { overflow-x: auto; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; border-bottom: 2px solid var(--fg); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; margin: 1.2rem 0; border-radius: 0 6px 6px 0; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout.good { border-color: var(--good); background: var(--good-soft); }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+
+figure { margin: 1.6rem 0; }
+figure svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+figcaption { color: var(--muted); font-size: .85rem; margin-top: .4rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+svg .line { stroke: var(--fig-line); }
+svg .faint { stroke: var(--fig-faint); }
+svg .a { stroke: var(--fig-a); }
+svg .b { stroke: var(--fig-b); }
+svg .c { stroke: var(--fig-c); }
+svg .fa { fill: var(--fig-a); }
+svg .fb { fill: var(--fig-b); }
+svg .fc { fill: var(--fig-c); }
+svg .ff { fill: var(--fig-line); }
+svg .fm { fill: var(--muted); }
+svg text { fill: var(--fg); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; }
+
+nav.toc { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: .9rem; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 16px; margin: 1.5rem 0; }
+nav.toc ol { margin: .3rem 0; padding-left: 1.3rem; }
+nav.toc li { margin: .1rem 0; }
+
+ol.steps > li { margin-bottom: .5rem; }
+dl.glossary dt { font-weight: 600; margin-top: .8rem; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+dl.glossary dd { margin: .15rem 0 0 0; }
+
+/* Quiz + calculator widgets */
+.quiz-q { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; margin: 1rem 0; }
+.quiz-q .prompt { font-weight: 600; margin: 0 0 .5rem; }
+.quiz-q button.opt {
+  display: block; width: 100%; text-align: left; margin: .35rem 0; padding: 8px 12px;
+  border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg);
+  font: inherit; font-size: .95rem; cursor: pointer;
+}
+.quiz-q button.opt:hover { border-color: var(--accent); }
+.quiz-q button.opt.right { border-color: var(--good); background: var(--good-soft); }
+.quiz-q button.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.quiz-q .why { display: none; margin: .5rem 0 0; font-size: .92rem; color: var(--muted); }
+.quiz-q.answered .why { display: block; }
+.quiz-score { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight: 600; }
+
+.calc { border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; margin: 1.2rem 0; }
+.calc .row { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.calc label { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: .85rem; display: flex; flex-direction: column; gap: 2px; }
+.calc input { width: 7.5em; font: inherit; font-size: .95rem; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--fg); }
+.calc button { font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+.calc svg { width: 100%; max-width: 440px; height: auto; display: block; margin: .6rem auto 0; }
+.calc .out { margin-top: .8rem; font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .82rem; white-space: pre-wrap; }
+.hidden { display: none; }
+
+footer.next { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .95rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  main { padding-top: 28px; }
+  h1 { font-size: 1.6rem; }
+}
+@media print {
+  :root { --bg: #fff; --fg: #000; --code-bg: #f3f3f3; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav.toc, .calc button, .no-print { display: none; }
+  h2 { break-after: avoid; }
+  figure, table, pre, .callout { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Lattice primitives, explained</h1>
+<p class="subtitle">How <code>smac_planner/lattice_primitives</code> builds the motion primitives for the State Lattice planner: the steps, the geometry, the numbers, and the traps.</p>
+<p class="meta">For: amr-dynamo navigation engineers. Source read: <code>Navigation/global_planner/smac_planner/lattice_primitives/</code> and the smac C++ that loads its output, on branch <code>feature/smac_global_planner</code>, November 2026. Every number below was either read from a generated file in the repo or recomputed from the code. <strong>Note:</strong> <code>output_diff.json</code> figures are from a regeneration with R = 0.24 m (2026-11-12, not yet committed); the committed file uses R = 0.1 m and has 112 primitives.</p>
+
+<nav class="toc">
+<strong>Contents</strong>
+<ol>
+<li><a href="#what">What a primitive is, and where we use it</a></li>
+<li><a href="#pipeline">The pipeline in one picture</a></li>
+<li><a href="#config">The five config parameters</a></li>
+<li><a href="#headings">Step 1 - Heading discretisation</a></li>
+<li><a href="#wavefront">Step 2 - Wavefronts and the minimum trajectory length</a></li>
+<li><a href="#geometry">Step 3 - The geometry of one primitive</a></li>
+<li><a href="#sampling">Step 4 - Sampling poses along it</a></li>
+<li><a href="#minimal">Step 5 - Keeping only a minimal set</a></li>
+<li><a href="#symmetry">Step 6 - Mirroring quadrant 1 to all four</a></li>
+<li><a href="#models">Step 7 - Motion-model extras (diff, omni)</a></li>
+<li><a href="#output">The output file, and how smac reads it</a></li>
+<li><a href="#tuning">Choosing parameters: worked numbers</a></li>
+<li><a href="#pitfalls">Pitfalls and known issues in this repo</a></li>
+<li><a href="#run">Regenerating primitives: checklist</a></li>
+<li><a href="#glossary">Glossary</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+
+<h2 id="what">1. What a primitive is, and where we use it</h2>
+<p>A <strong>state lattice</strong> planner searches over robot states <span class="math">(x, y, θ)</span> where <span class="math">x, y</span> sit on the costmap grid and <span class="math">θ</span> is one of a fixed set of <strong>headings</strong>. From any state it may only move using a short, precomputed set of feasible manoeuvres. Those manoeuvres are the <strong>motion primitives</strong>: each starts at the origin with one heading and ends exactly on a grid cell with another heading, and never turns tighter than the robot's minimum turning radius.</p>
+<p>Because every primitive starts and ends on the lattice, chaining primitives always lands on lattice states, and any chain is drivable. The generator's job is to produce a set that is <em>small</em> (fast search) yet can still <em>reach</em> any reachable state by chaining. That is the "near-minimal control set" idea from <a href="https://www.ri.cmu.edu/pub_files/pub4/pivtoraiko_mihail_2005_1/pivtoraiko_mihail_2005_1.pdf">Pivtoraiko &amp; Kelly (2005)</a>, which this code follows with simplifications.</p>
+
+<div class="callout warn">
+<p><strong>Where it runs in amr-dynamo.</strong> The production navigation modes (Steady, Agile) load <code>smac_planner/SmacPlannerHybrid</code> (<code>Navigation/amr_navigation/launch/include/move_base.launch:13</code>), which does <em>not</em> use these files. The lattice planner, <code>smac_planner/SmacPlannerLattice</code>, runs only when launched through <code>smac_planner/launch/smac_planner.launch</code> with <code>planner:=lattice</code>. It reads <code>lattice_filepath</code> from <code>config/smac_lattice_planner.yaml</code>, currently <code>lattice_primitives/output_diff.json</code>.</p>
+</div>
+
+<h2 id="pipeline">2. The pipeline in one picture</h2>
+<pre><code>config_*.json
+   │  motion_model, turning_radius, grid_resolution, stopping_threshold, num_of_headings
+   ▼
+LatticeGenerator.run()                                   lattice_generator.py:744
+   1. headings  = _get_heading_discretization(N)          :106
+   2. for each start heading in [0°, 90°]:                :249
+        ring p = round(R·Δθmin / res), then p+1, p+2 ...   :226, :68
+        for each grid point on ring p, each target heading within ±90°:
+   3.       trajectory = generate_trajectory(...)         trajectory_generator.py:527
+   4.       sampled every 0.1·res                         trajectory_generator.py:134
+   5.       keep it only if _is_minimal_trajectory(...)   :170
+        stop after stopping_threshold rings add nothing
+   6. mirror quadrant-1 set across x, y and both axes    :390
+   7. add in-place turns (diff/omni), sideways moves (omni) :549
+   ▼
+generate_motion_primitives.py → output_*.json  (+ one PNG per start heading)
+   ▼
+smac_planner LatticeMotionTable                          src/nav2_smac_planner/node_lattice.cpp</code></pre>
+
+<h2 id="config">3. The five config parameters</h2>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>Meaning</th><th>Used for</th></tr>
+<tr><td><code>motion_model</code></td><td><code>ackermann</code>, <code>diff</code> or <code>omni</code></td><td>Which extra moves are added in step 7.</td></tr>
+<tr><td><code>turning_radius</code> (m)</td><td>Minimum turning radius <span class="math">R</span></td><td>Rejects arcs tighter than <span class="math">R</span>; sets the first ring; smac uses it for Dubins / Reeds-Shepp expansion.</td></tr>
+<tr><td><code>grid_resolution</code> (m)</td><td>Lattice cell size</td><td>Spacing of candidate end points; closeness threshold; <strong>must equal the costmap resolution</strong> (0.05 m on our robots).</td></tr>
+<tr><td><code>stopping_threshold</code></td><td>Rings in a row with no new primitive before stopping</td><td>Search length per start heading. Upstream suggests 5.</td></tr>
+<tr><td><code>num_of_headings</code></td><td>Number of headings <span class="math">N</span></td><td>Heading set, angle bins, mirroring index arithmetic. <strong>Must be a multiple of 8.</strong></td></tr>
+</table></div>
+<p>Configs in the folder: <code>config_diff.json</code> (diff, res 0.05, N 16, threshold 5; R 0.1 committed, 0.24 in the current regeneration; its output is the one smac loads), <code>config.json</code> (ackermann, R 3.7, res 0.05, N 8, threshold 1) and <code>config_3.7_0.025_20_160.json</code> (ackermann, R 3.7, res 0.025, threshold 20, N 160; the file name is <code>R_res_threshold_N</code>).</p>
+
+<h2 id="headings">4. Step 1 - Heading discretisation</h2>
+<p>Equal spacing (360°/N) would create headings whose straight lines never pass exactly through grid cells, so straight primitives could not end on the lattice. Instead (<code>_get_heading_discretization</code>, <code>lattice_generator.py:106</code>) the generator takes the integer points on the border of a square of half-side</p>
+<span class="eq">k = ⌊N / 8⌋</span>
+<p>and uses the direction to each of them:</p>
+<span class="eq">headings = sorted{ atan2(j, i) : (i, j) ∈ ℤ², max(|i|, |j|) = k }</span>
+<p>The square border has exactly <span class="math">8k</span> integer points, so you get <span class="math">8k</span> headings. Each one points through a lattice point, so a straight line at that heading lands on the grid every <span class="math">k</span> cells or fewer.</p>
+<figure>
+<svg viewBox="0 0 340 340" role="img" aria-label="16 headings from a 5 by 5 square">
+<rect x="50" y="50" width="240" height="240" fill="none" class="faint" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="170" y1="170" x2="290" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="230" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="230" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="110" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="110" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="170" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="170" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="170" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="170" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="110" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="110" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="230" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="230" y2="290" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="290" y2="50" class="a" stroke-width="1.6"/>
+<line x1="170" y1="170" x2="50" y2="50" class="a" stroke-width="1.6"/>
+<circle cx="50" cy="290" r="4.5" class="fa"/>
+<circle cx="50" cy="230" r="4.5" class="fa"/>
+<circle cx="50" cy="170" r="4.5" class="fa"/>
+<circle cx="50" cy="110" r="4.5" class="fa"/>
+<circle cx="50" cy="50" r="4.5" class="fa"/>
+<circle cx="110" cy="290" r="4.5" class="fa"/>
+<circle cx="110" cy="230" r="2.5" class="fm"/>
+<circle cx="110" cy="170" r="2.5" class="fm"/>
+<circle cx="110" cy="110" r="2.5" class="fm"/>
+<circle cx="110" cy="50" r="4.5" class="fa"/>
+<circle cx="170" cy="290" r="4.5" class="fa"/>
+<circle cx="170" cy="230" r="2.5" class="fm"/>
+<circle cx="170" cy="170" r="2.5" class="fm"/>
+<circle cx="170" cy="110" r="2.5" class="fm"/>
+<circle cx="170" cy="50" r="4.5" class="fa"/>
+<circle cx="230" cy="290" r="4.5" class="fa"/>
+<circle cx="230" cy="230" r="2.5" class="fm"/>
+<circle cx="230" cy="170" r="2.5" class="fm"/>
+<circle cx="230" cy="110" r="2.5" class="fm"/>
+<circle cx="230" cy="50" r="4.5" class="fa"/>
+<circle cx="290" cy="290" r="4.5" class="fa"/>
+<circle cx="290" cy="230" r="4.5" class="fa"/>
+<circle cx="290" cy="170" r="4.5" class="fa"/>
+<circle cx="290" cy="110" r="4.5" class="fa"/>
+<circle cx="290" cy="50" r="4.5" class="fa"/>
+<circle cx="170" cy="170" r="5" class="ff"/>
+<text x="298" y="174">0°</text>
+<text x="298" y="114">26.57°</text>
+<text x="284" y="40">45°</text>
+<text x="216" y="40">63.43°</text>
+<text x="160" y="40">90°</text>
+</svg>
+
+<figcaption>N = 16 → k = 2. The 16 border points of the 5×5 square give 0°, 26.57°, 45°, 63.43°, 90°, … The gaps are not equal: 26.57° then 18.43°.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<tr><th class="num">N</th><th class="num">k</th><th class="num">Headings made</th><th>First quadrant</th><th class="num">Smallest gap Δθ<sub>min</sub></th></tr>
+<tr><td class="num">8</td><td class="num">1</td><td class="num">8</td><td>0°, 45°, 90°</td><td class="num">45.00°</td></tr>
+<tr><td class="num">16</td><td class="num">2</td><td class="num">16</td><td>0°, 26.57°, 45°, 63.43°, 90°</td><td class="num">18.43°</td></tr>
+<tr><td class="num">20</td><td class="num">2</td><td class="num">16 (!)</td><td>same as 16</td><td class="num">18.43°</td></tr>
+<tr><td class="num">24</td><td class="num">3</td><td class="num">24</td><td>0°, 18.43°, 33.69°, 45°, …</td><td class="num">11.31°</td></tr>
+<tr><td class="num">32</td><td class="num">4</td><td class="num">32</td><td>0°, 14.04°, 26.57°, 36.87°, 45°, …</td><td class="num">8.13°</td></tr>
+<tr><td class="num">160</td><td class="num">20</td><td class="num">160</td><td>0°, 2.86°, 5.71°, …</td><td class="num">1.47°</td></tr>
+</table></div>
+<div class="callout warn"><p><strong>Use a multiple of 8.</strong> With N = 20 the code makes 16 headings, but <code>_flip_angle</code> and <code>_add_horizontal_motions</code> still do index arithmetic with 20, and the output's <code>num_of_headings</code> says 20 while <code>heading_angles</code> holds 16. smac takes its bin count from <code>num_of_headings</code>, so the two disagree.</p></div>
+
+<h2 id="wavefront">5. Step 2 - Wavefronts and the minimum trajectory length</h2>
+<p>For each start heading in quadrant 1 (0° to 90°), candidate end points are taken ring by ring. Ring <span class="math">p</span> is the L-shaped set of grid points at Chebyshev distance <span class="math">p</span> from the robot, in quadrant 1 only (<code>_get_wave_front_points</code>, <code>:68</code>):</p>
+<span class="eq">ring(p) = { (p, i), (i, p) : 0 ≤ i &lt; p } ∪ { (p, p) }, in units of grid_resolution</span>
+<figure>
+<svg viewBox="0 0 330 320" role="img" aria-label="Quadrant-1 wavefront rings">
+<line x1="50" y1="290" x2="314" y2="290" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="290" x2="50" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="246" x2="314" y2="246" class="faint" stroke-width="0.6"/>
+<line x1="94" y1="290" x2="94" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="202" x2="314" y2="202" class="faint" stroke-width="0.6"/>
+<line x1="138" y1="290" x2="138" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="158" x2="314" y2="158" class="faint" stroke-width="0.6"/>
+<line x1="182" y1="290" x2="182" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="114" x2="314" y2="114" class="faint" stroke-width="0.6"/>
+<line x1="226" y1="290" x2="226" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="70" x2="314" y2="70" class="faint" stroke-width="0.6"/>
+<line x1="270" y1="290" x2="270" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="50" y1="26" x2="314" y2="26" class="faint" stroke-width="0.6"/>
+<line x1="314" y1="290" x2="314" y2="26" class="faint" stroke-width="0.6"/>
+<circle cx="138" cy="290" r="5" class="fa" />
+<circle cx="50" cy="202" r="5" class="fa" />
+<circle cx="138" cy="246" r="5" class="fa" />
+<circle cx="94" cy="202" r="5" class="fa" />
+<circle cx="138" cy="202" r="5" class="fa" />
+<text x="144" y="306">p=2</text>
+<circle cx="182" cy="290" r="5" class="fb" />
+<circle cx="50" cy="158" r="5" class="fb" />
+<circle cx="182" cy="246" r="5" class="fb" />
+<circle cx="94" cy="158" r="5" class="fb" />
+<circle cx="182" cy="202" r="5" class="fb" />
+<circle cx="138" cy="158" r="5" class="fb" />
+<circle cx="182" cy="158" r="5" class="fb" />
+<text x="188" y="306">p=3</text>
+<circle cx="226" cy="290" r="5" class="fc" />
+<circle cx="50" cy="114" r="5" class="fc" />
+<circle cx="226" cy="246" r="5" class="fc" />
+<circle cx="94" cy="114" r="5" class="fc" />
+<circle cx="226" cy="202" r="5" class="fc" />
+<circle cx="138" cy="114" r="5" class="fc" />
+<circle cx="226" cy="158" r="5" class="fc" />
+<circle cx="182" cy="114" r="5" class="fc" />
+<circle cx="226" cy="114" r="5" class="fc" />
+<text x="232" y="306">p=4</text>
+<circle cx="270" cy="290" r="3" class="fa" opacity="0.45"/>
+<circle cx="50" cy="70" r="3" class="fa" opacity="0.45"/>
+<circle cx="270" cy="246" r="3" class="fa" opacity="0.45"/>
+<circle cx="94" cy="70" r="3" class="fa" opacity="0.45"/>
+<circle cx="270" cy="202" r="3" class="fa" opacity="0.45"/>
+<circle cx="138" cy="70" r="3" class="fa" opacity="0.45"/>
+<circle cx="270" cy="158" r="3" class="fa" opacity="0.45"/>
+<circle cx="182" cy="70" r="3" class="fa" opacity="0.45"/>
+<circle cx="270" cy="114" r="3" class="fa" opacity="0.45"/>
+<circle cx="226" cy="70" r="3" class="fa" opacity="0.45"/>
+<circle cx="270" cy="70" r="3" class="fa" opacity="0.45"/>
+<text x="276" y="306">p=5</text>
+<circle cx="50" cy="290" r="6" class="ff"/><line x1="50" y1="290" x2="80" y2="290" class="line" stroke-width="3"/>
+<text x="16" y="282">robot</text>
+<text x="54" y="18">1 square = grid_resolution</text>
+</svg>
+
+<figcaption>Rings p = 2, 3, 4 (and 5, faded). Every point on a ring is tried with every target heading within ±90° of the start heading.</figcaption>
+</figure>
+<p>The first ring is not <span class="math">p = 1</span>. It is set by the <strong>minimum trajectory length</strong> (<code>_compute_min_trajectory_length</code>, <code>:226</code>):</p>
+<span class="eq">L<sub>min</sub> = R · Δθ<sub>min</sub>,  p<sub>0</sub> = round(L<sub>min</sub> / res)</span>
+<p><span class="math">Δθ<sub>min</sub></span> is the smallest gap between two <em>neighbouring</em> headings, so <span class="math">L<sub>min</sub></span> is one number for the whole lattice and is never zero. It is the arc length needed to turn by one heading step at the tightest radius. A straight 0°→0° primitive is also first found on ring <span class="math">p<sub>0</sub></span>, so it is about <span class="math">L<sub>min</sub></span> long.</p>
+<p><strong>Why it matters.</strong> The minimality filter (step 5) rejects a trajectory that passes within half a cell of an end pose already kept, <em>with yaw within half a bin</em> (π/N) of it. The first thing kept on a ring is the straight one, so a turn survives only if it has already yawed more than π/N by the time it passes the straight's end. A turn at radius R has yawed about <span class="math">s / R</span> after distance <span class="math">s</span>. At <span class="math">s = L<sub>min</sub></span> that is <span class="math">Δθ<sub>min</sub></span>, which is larger than π/N for every N in the table (e.g. 18.43° vs 11.25° at N = 16). So starting the rings at <span class="math">L<sub>min</sub></span> guarantees that the tightest turns are not swallowed by the first straight. If instead rings started at 1 cell with a large R (say 3.7 m, where one cell is only 0.8° of turning), every turn would pass the 1-cell straight's end pose almost straight and be rejected, leaving no turns at all. With a small R the two coincide anyway: R = 0.1 m gives <span class="math">L<sub>min</sub></span> = 0.032 m, so the first ring is 1 cell. It also skips rings where no valid turn can exist.</p>
+<div class="table-wrap"><table>
+<tr><th>Config</th><th class="num">L<sub>min</sub></th><th class="num">p<sub>0</sub></th><th class="num">Straight primitive in output</th></tr>
+<tr><td>diff, R 0.1, N 16, res 0.05 (committed)</td><td class="num">0.032 m</td><td class="num">1</td><td class="num">0.05 m</td></tr>
+<tr><td>diff, R 0.24, N 16, res 0.05 (regenerated)</td><td class="num">0.077 m</td><td class="num">2</td><td class="num">0.10 m</td></tr>
+<tr><td>ackermann, R 3.7, N 8, res 0.05</td><td class="num">2.906 m</td><td class="num">58</td><td class="num">2.90 m</td></tr>
+<tr><td>ackermann, R 3.7, N 160, res 0.025</td><td class="num">0.095 m</td><td class="num">4</td><td class="num">0.10 m</td></tr>
+</table></div>
+<p>Each ring adds one cell. The loop for a start heading stops once <code>stopping_threshold</code> rings in a row added no primitive.</p>
+
+<h2 id="geometry">6. Step 3 - The geometry of one primitive</h2>
+<p>Given a start heading <span class="math">θ<sub>s</sub></span> at the origin, an end point <span class="math">P</span> and an end heading <span class="math">θ<sub>e</sub></span>, <code>_calculate_trajectory_params</code> (<code>trajectory_generator.py:330</code>) builds a path of at most three pieces: <strong>straight → circular arc → straight</strong>. It is the classic construction of a circle tangent to two lines.</p>
+<ol class="steps">
+<li><strong>Two heading lines.</strong> Line 1 passes through the origin at angle <span class="math">θ<sub>s</sub></span>; line 2 passes through <span class="math">P</span> at angle <span class="math">θ<sub>e</sub></span>.</li>
+<li><strong>Parallel case.</strong> If the slopes are equal, the only option is a straight line, valid only if <span class="math">P</span> lies on line 1 (<code>TrajectoryParameters.no_arc</code>). Otherwise there is no primitive.</li>
+<li><strong>Intersection</strong> <span class="math">I</span> of the two lines. It must lie ahead of the origin along <span class="math">θ<sub>s</sub></span> and behind <span class="math">P</span> along <span class="math">θ<sub>e</sub></span> (two <code>_is_dir_vec_correct</code> checks). Otherwise the robot would have to reverse or overshoot.</li>
+<li><strong>Distances</strong> <span class="math">d<sub>1</sub> = |I − O|</span> and <span class="math">d<sub>2</sub> = |P − I|</span>.</li>
+<li><strong>Radius feasibility.</strong> A circle of radius <span class="math">r</span> tangent to both lines touches each at distance
+<span class="eq">t = r · tan(Δθ / 2)</span>
+from <span class="math">I</span>, where <span class="math">Δθ = |θ<sub>e</sub> − θ<sub>s</sub>|</span> is the turn. The two tangent lengths are equal (tangents from one external point to a circle are congruent). Requiring <span class="math">r ≥ R</span> means <span class="math">t ≥ R·tan(Δθ/2)</span>. The code writes this as <code>min_valid_distance = R / tan(α/2)</code> with <span class="math">α = π − Δθ</span>, the angle between the lines (<code>:446</code>). Since <span class="math">tan(α/2) = cot(Δθ/2)</span>, it is the same bound. If <span class="math">min(d<sub>1</sub>, d<sub>2</sub>)</span> is below it, the candidate is rejected.</li>
+<li><strong>Choose the tangent points.</strong> Use <span class="math">t = min(d<sub>1</sub>, d<sub>2</sub>)</span>: the arc starts <span class="math">t</span> before <span class="math">I</span> on line 1 and ends <span class="math">t</span> after <span class="math">I</span> on line 2. The longer side keeps a straight piece of length <span class="math">|d<sub>1</sub> − d<sub>2</sub>|</span>; the shorter side has none.</li>
+<li><strong>Centre and radius.</strong> The centre <span class="math">C</span> is where the perpendiculars to the two lines through the tangent points meet; <span class="math">r = |C − arc end| = t / tan(Δθ/2)</span>. A final check rejects <span class="math">r &lt; R</span> (<code>:506</code>).</li>
+<li><strong>Direction.</strong> <span class="math">left_turn = det[I; P] ≥ 0</span> (<code>_is_left_turn</code>).</li>
+<li><strong>Lengths</strong> (<code>trajectory.py</code>):
+<span class="eq">arc = r · Δθ,  straight = |arc start| + |P − arc end|,  total = arc + straight</span></li>
+</ol>
+<figure>
+<svg viewBox="0 0 420 420" role="img" aria-label="Primitive construction: two heading lines, their intersection, equal tangent lengths, and the arc">
+<circle cx="60" cy="118.6" r="241.4" fill="none" class="faint" stroke-width="1" stroke-dasharray="3 5"/>
+<line x1="20" y1="360" x2="400" y2="360" class="faint" stroke-width="1.2"/>
+<line x1="120" y1="400" x2="330" y2="190" class="faint" stroke-width="1.2"/>
+<line x1="60" y1="360" x2="60" y2="118.6" class="b" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="230.7" y1="289.3" x2="60" y2="118.6" class="b" stroke-width="1" stroke-dasharray="5 4"/>
+<path d="M60 360 A241.4 241.4 0 0 0 230.7 289.3" fill="none" class="a" stroke-width="4"/>
+<line x1="230.7" y1="289.3" x2="260" y2="260" class="c" stroke-width="4"/>
+<line x1="60" y1="360" x2="160" y2="360" class="line" stroke-width="1.5" stroke-dasharray="2 3"/>
+<line x1="160" y1="360" x2="230.7" y2="289.3" class="line" stroke-width="1.5" stroke-dasharray="2 3"/>
+<circle cx="60" cy="360" r="5" class="ff"/>
+<circle cx="160" cy="360" r="5" class="fb"/>
+<circle cx="260" cy="260" r="5" class="ff"/>
+<circle cx="230.7" cy="289.3" r="4" class="fa"/>
+<circle cx="60" cy="118.6" r="4" class="fb"/>
+<text x="30" y="405">O = arc start (0, 0), θs = 0°</text>
+<text x="150" y="380">I (0.10, 0)</text>
+<text x="268" y="262">P (0.20, 0.10), θe = 45°</text>
+<text x="238" y="300">arc end (0.171, 0.071)</text>
+<text x="68" y="112">C (0, 0.241)</text>
+<text x="70" y="240">r = 0.241</text>
+<text x="72" y="380">d1 = 0.100</text>
+<text x="200" y="330">d2 = 0.141</text>
+<text x="20" y="30">blue = arc · green = final straight · dashed = tangent lines</text>
+</svg>
+
+<figcaption>A real primitive from the R = 0.24 m <code>output_diff.json</code>, drawn to scale.</figcaption>
+</figure>
+<h3>Worked example (matches the R = 0.24 <code>output_diff.json</code>)</h3>
+<p>Start 0°, end <span class="math">P = (0.20, 0.10)</span>, end heading 45°, <span class="math">R = 0.24</span>.</p>
+<ul>
+<li>Line 2: <span class="math">y = x − 0.10</span> meets the x-axis at <span class="math">I = (0.10, 0)</span>, so <span class="math">d<sub>1</sub> = 0.100</span>, <span class="math">d<sub>2</sub> = |(0.10, 0.10)| = 0.1414</span>.</li>
+<li>Bound: <span class="math">R·tan(22.5°) = 0.24 × 0.4142 = 0.0994 ≤ 0.100</span>, so it is feasible, only just.</li>
+<li><span class="math">t = 0.100</span> → <span class="math">r = 0.100 / 0.4142 = 0.2414 ≥ 0.24</span>. Arc from <span class="math">(0, 0)</span> to <span class="math">(0.1707, 0.0707)</span>, centre <span class="math">(0, 0.2414)</span>.</li>
+<li><span class="math">arc = 0.2414 × π/4 = 0.1896</span>, <span class="math">straight = 0.1414 − 0.100 = 0.0414</span>, <span class="math">total = 0.2310</span>.</li>
+</ul>
+<p>The file says radius 0.241, arc 0.190, straight 0.041, length 0.231, <code>left_turn: true</code>. The same arithmetic reproduces the ackermann file: start 0°, <span class="math">P = (2.90, 1.10)</span>, end 45°, <span class="math">R = 3.7</span> gives <span class="math">r = 3.756</span>, arc 2.950, straight 0.244, total 3.194, all as listed in <code>output.json</code>.</p>
+<p>Note the side effect: for a given end heading, <span class="math">r</span> is set by the end point, not by <span class="math">R</span>. <span class="math">R</span> is only a lower bound, so most primitives turn more gently than the robot could.</p>
+
+<h2 id="sampling">7. Step 4 - Sampling poses along it</h2>
+<p><code>_create_path</code> (<code>trajectory_generator.py:134</code>) samples <span class="math">round(total / spacing)</span> evenly spaced points by arc length, finding for each whether it is on the first straight, the arc or the last straight, and fixes the last point exactly onto <span class="math">P</span>. Spacing is <span class="math">0.1·res</span> while searching (fine, so the closeness check is accurate) and <span class="math">res</span> when the final set is rebuilt in step 6. On the arc (left turn), with centre <span class="math">(a, b)</span> and heading <span class="math">φ = θ<sub>s</sub> + s / r</span> after arc length <span class="math">s</span>:</p>
+<span class="eq">(x, y) = (a + r·cos(φ − π/2), b + r·sin(φ − π/2)),  yaw = φ</span>
+<p>Right turns use the mirrored formula. Straight pieces keep yaw equal to the heading of that piece.</p>
+
+<h2 id="minimal">8. Step 5 - Keeping only a minimal set</h2>
+<p>A new candidate is redundant if it could be made by chaining a primitive already kept with something else. The code approximates that test with end poses (<code>_is_minimal_trajectory</code>, <code>:170</code>): the candidate is <strong>rejected</strong> if some segment of it passes</p>
+<ul>
+<li>within <span class="math">res / 2</span> of the end point of a primitive already kept for this start heading (<code>DISTANCE_THRESHOLD</code>, <code>:65</code>), and</li>
+<li>with yaw at that segment within half a heading bin, <span class="math">π / N</span>, of that primitive's end yaw (<code>ROTATION_THRESHOLD</code>, <code>:66</code>).</li>
+</ul>
+<p>Kept end poses are stored in an R-tree with a ±res/2 box so the lookup is fast. Rings are visited inward to outward, so short primitives are kept first and longer ones that run through them are dropped.</p>
+<h3>Worked example: why <code>output.json</code> has 832 primitives</h3>
+<p>With <span class="math">R = 3.7</span> and N = 8 the straight primitive ends at <span class="math">(2.90, 0, 0°)</span>. Primitives to 45° that first drive straight for a distance <span class="math">L</span> and then turn pass the point <span class="math">x = 2.90</span> at a sideways offset of roughly <span class="math">(2.90 − L)² / 2r</span>. They are rejected only once that offset drops under 0.025 m. With <span class="math">r = 3.756</span>:</p>
+<div class="table-wrap"><table>
+<tr><th class="num">Lead-in L</th><th class="num">Distance from (2.90, 0)</th><th>Result</th></tr>
+<tr><td class="num">2.444 m</td><td class="num">0.0276 m</td><td>kept (last one in the file, ends at x = 5.10)</td></tr>
+<tr><td class="num">2.494 m</td><td class="num">0.0219 m</td><td>rejected</td></tr>
+</table></div>
+<p>So from 0° there are 50 left-turn primitives to 45°, each with a 5 cm longer lead-in, plus their mirror images. A 2.9 m straight can't build a 5 cm shift, so the test can't merge them. Result: about 104 primitives per heading and 832 in total, against 104 in total for the diff file. Large <span class="math">R</span> with few headings makes the set big, and a big set slows the search.</p>
+<div class="callout"><p>Upstream Nav2 later added a further condition, <code>trajectory_distinctness_ratio</code> (the closeness distance must also be small relative to the trajectory length). Our copy does not have it.</p></div>
+
+<h2 id="symmetry">9. Step 6 - Mirroring quadrant 1 to all four</h2>
+<p>Only start headings in [0°, 90°] are searched. Every kept <span class="math">(P = (x, y), θ<sub>e</sub>)</span> is regenerated four times at full spacing (<code>_create_complete_minimal_spanning_set</code>, <code>:390</code>):</p>
+<div class="table-wrap"><table>
+<tr><th>Code name</th><th>End point</th><th>Angle map</th><th>Index map (<code>_flip_angle</code>, <code>:359</code>)</th></tr>
+<tr><td><code>Flip.X</code></td><td>(−x, y)</td><td>θ → π − θ</td><td>i → N/2 − 2 − i</td></tr>
+<tr><td><code>Flip.Y</code></td><td>(x, −y)</td><td>θ → −θ</td><td>i → N − 2 − i</td></tr>
+<tr><td><code>Flip.BOTH</code></td><td>(−x, −y)</td><td>θ → θ − π</td><td>i → (i − N/2) mod N</td></tr>
+</table></div>
+<p>Here <span class="math">i</span> indexes the internal sorted heading list, which runs over (−π, π]. With N = 16, index 7 is 0° and index 15 is 180°. These formulas hold only when the list really has N entries, which is the multiple-of-8 rule again. Note that <code>Flip.X</code> mirrors <em>across the y-axis</em> (it negates x). The pure 0°→0° and 90°→90° straights are special-cased so they are not added twice.</p>
+
+<h2 id="models">10. Step 7 - Motion-model extras</h2>
+<ul>
+<li><strong>ackermann:</strong> nothing added.</li>
+<li><strong>diff:</strong> for each heading, two in-place rotations to the next and the previous heading (<code>_add_in_place_turns</code>, <code>:586</code>). Position stays (0, 0); yaw is interpolated in about 10° steps; length, arc and radius are 0. In the R = 0.24 <code>output_diff.json</code> that is 32 of the 104 primitives.</li>
+<li><strong>omni:</strong> diff, plus sideways slides: the straight primitive of the heading 90° to the left and to the right, with yaw held at the start heading (<code>_add_horizontal_motions</code>, <code>:644</code>).</li>
+</ul>
+
+<h2 id="output">11. The output file, and how smac reads it</h2>
+<pre><code>{ "version": 1.0, "date_generated": "...",
+  "lattice_metadata": { "motion_model", "turning_radius", "grid_resolution",
+       "stopping_threshold", "num_of_headings",
+       "heading_angles": [0, 0.4636, 0.7854, ...],   // radians, ascending in [0, 2π)
+       "number_of_trajectories": 104 },
+  "primitives": [ { "trajectory_id", "start_angle_index", "end_angle_index",
+       "left_turn", "trajectory_radius", "trajectory_length",
+       "arc_length", "straight_length",
+       "poses": [[x, y, yaw], ...] }, ... ] }       // metres, relative to (0, 0)</code></pre>
+<p>Primitives are written grouped by start index, then sorted by end angle. smac (<code>node_lattice.cpp</code>, <code>utils.hpp:90</code>) relies on the following:</p>
+<ul>
+<li><strong>Angle bins:</strong> <code>num_of_headings</code> becomes the number of angle bins; start and goal yaws snap to the nearest entry of <code>heading_angles</code> (<code>getClosestAngularBin</code>, <code>node_lattice.cpp:178</code>). A goal yaw between headings is rounded, so the path ends at the nearest lattice heading.</li>
+<li><strong>Grouping:</strong> primitives are grouped by a <em>change</em> of <code>start_angle</code> while reading in file order. A hand-edited, unsorted file silently scrambles the table.</li>
+<li><strong>Units:</strong> pose x, y are divided by the file's <code>grid_resolution</code> to get cells, and the search grid is the costmap. If the two resolutions differ, every primitive is scaled wrongly. All our costmaps use 0.05 m, and <code>output_diff.json</code> matches.</li>
+<li><strong>Turning radius:</strong> <code>turning_radius</code> is divided by the costmap resolution (<code>smac_planner_lattice.cpp:203</code>) for the Dubins (forward only) or Reeds-Shepp (<code>allow_reverse_expansion</code>) analytic expansion and heuristic.</li>
+<li><strong>Collision checking:</strong> only poses more than about one cell diagonal (√2·res) apart are checked.</li>
+<li><strong>Cost</strong> (<code>getTraversalCost</code>): length in cells, <code>trajectory_length / grid_resolution</code>, times <code>(1 − retrospective_penalty) + cost_penalty × cell cost / 252</code>. A turning primitive is further multiplied by <code>non_straight_penalty</code>, or by <code>non_straight_penalty + change_penalty</code> if it turns the other way from the previous one; reversing multiplies by <code>reverse_penalty</code>. Zero-length primitives (in-place turns) cost <code>rotation_penalty × (1 + cost_penalty × cell cost / 252)</code> instead.</li>
+<li><strong>Reverse:</strong> reverse expansion reuses the primitives of the heading <span class="math">N/2</span> bins away, which needs the symmetric heading set the generator makes.</li>
+</ul>
+
+<h2 id="tuning">12. Choosing parameters: worked numbers</h2>
+<p>Shortest primitive <span class="math">L<sub>min</sub> = R·Δθ<sub>min</sub></span>:</p>
+<div class="table-wrap"><table>
+<tr><th class="num">N</th><th class="num">Δθ<sub>min</sub></th><th class="num">R = 0.24 m</th><th class="num">R = 0.5 m</th><th class="num">R = 1.0 m</th><th class="num">R = 3.7 m</th></tr>
+<tr><td class="num">8</td><td class="num">45.00°</td><td class="num">0.188</td><td class="num">0.393</td><td class="num">0.785</td><td class="num">2.906</td></tr>
+<tr><td class="num">16</td><td class="num">18.43°</td><td class="num">0.077</td><td class="num">0.161</td><td class="num">0.322</td><td class="num">1.190</td></tr>
+<tr><td class="num">24</td><td class="num">11.31°</td><td class="num">0.047</td><td class="num">0.099</td><td class="num">0.197</td><td class="num">0.730</td></tr>
+<tr><td class="num">32</td><td class="num">8.13°</td><td class="num">0.034</td><td class="num">0.071</td><td class="num">0.142</td><td class="num">0.525</td></tr>
+<tr><td class="num">64</td><td class="num">3.81°</td><td class="num">0.016</td><td class="num">0.033</td><td class="num">0.066</td><td class="num">0.246</td></tr>
+</table></div>
+<ul>
+<li><strong>Short primitives (more headings, smaller R)</strong> give finer manoeuvres near goals and in narrow aisles, but a larger set and slower search.</li>
+<li><strong>Long primitives (few headings, large R)</strong> give coarse paths, goals reached only to the nearest long step, and, as shown in section 8, many near-duplicate primitives.</li>
+<li>Rule of thumb: if <span class="math">L<sub>min</sub></span> is under about 2 cells, primitives start to round onto each other at the grid; if it is many metres, the planner cannot make small corrections.</li>
+<li>Upstream suggests N = 16 and <code>stopping_threshold</code> = 5. A threshold of 1 (as in <code>config.json</code>) can stop too early; a large one only costs generation time.</li>
+<li>Observed in the R = 0.24 <code>output_diff.json</code> (and in the committed R = 0.1 one): from 0° there is no arc ending at ±26.57°; the planner reaches those headings by rotating in place, then driving. Check the PNGs in <code>visualizations_diff/</code> for the set you ship.</li>
+</ul>
+
+<h2 id="pitfalls">13. Pitfalls and known issues in this repo</h2>
+<ol>
+<li><strong>Lattice is not the production planner.</strong> Steady and Agile use <code>SmacPlannerHybrid</code>; regenerating primitives changes nothing on robots unless the lattice plugin is launched.</li>
+<li><strong>N not a multiple of 8</strong> breaks mirroring and the heading count (section 4).</li>
+<li><strong>Resolution mismatch.</strong> <code>output_3.7_0.025_20_160.json</code> uses 0.025 m; our costmaps are 0.05 m. Don't point smac at it without changing the costmap.</li>
+<li><strong><code>output_3.7_front.json</code></strong> declares 8 headings but lists 5 <code>heading_angles</code> (smac_planner README, Known issues). Regenerate before using.</li>
+<li><strong>The README is wrong on the radius check:</strong> it says the radius "must be less than" the minimum turning radius. The code rejects <span class="math">r &lt; R</span>, so <span class="math">r ≥ R</span> is required. The same wording is upstream.</li>
+<li><strong>Script defaults differ from the README:</strong> with no flags, <code>generate_motion_primitives.py</code> reads <code>config_diff.json</code> and writes <code>output_diff.json</code> and <code>visualizations_diff/</code>, overwriting the file smac loads.</li>
+<li><strong>Omni slides:</strong> the right slide copies <code>arc_start_point</code> / <code>arc_end_point</code> from the left slide (a typo, <code>parmas_l</code>). It is harmless for straight lines because the two lengths are equal by symmetry, but worth fixing if you touch omni.</li>
+<li><strong>Test:</strong> <code>smac_planner/test/test_lattice_primitives.cpp</code> checks that the configured file is <code>output_diff.json</code> and that its heading count matches. It runs on every build (<code>SMAC_TEST_ON_BUILD</code>), so pointing the yaml at another file fails the build until the test is updated.</li>
+</ol>
+
+<h2 id="run">14. Regenerating primitives: checklist</h2>
+<pre><code>cd Navigation/global_planner/smac_planner/lattice_primitives
+pip install -r requirements.txt                  # numpy, rtree, matplotlib
+cp config_diff.json config_mine.json             # edit: R, res = costmap res, N multiple of 8
+python3 generate_motion_primitives.py \
+    --config config_mine.json --output output_mine.json --visualizations visualizations_mine</code></pre>
+<ol>
+<li>Look at the PNGs: every start heading should have short turns to its neighbours and one straight.</li>
+<li>Check the header: <code>len(heading_angles) == num_of_headings</code> and <code>grid_resolution</code> equals the costmap resolution.</li>
+<li>Point <code>lattice_filepath</code> in <code>config/smac_lattice_planner.yaml</code> at the new file and update <code>test_lattice_primitives.cpp</code> to match.</li>
+<li>Rebuild <code>smac_planner</code> (its tests run on build), then plan in simulation with <code>smac_planner.launch planner:=lattice</code>.</li>
+</ol>
+
+<h2 id="glossary">15. Glossary</h2>
+<dl class="glossary">
+<dt>Heading</dt><dd>One of the N discrete yaw angles a lattice state may have; produced by the square-border construction.</dd>
+<dt>Motion primitive</dt><dd>A precomputed feasible move from (0, 0, θ<sub>s</sub>) to a grid point with heading θ<sub>e</sub>, made of straight, arc, straight.</dd>
+<dt>Minimal (control) set</dt><dd>The primitives kept after removing those that pass through an already-kept end pose; small, but still able to reach the same states by chaining.</dd>
+<dt>Wavefront / ring</dt><dd>The quadrant-1 grid points at Chebyshev distance p cells from the origin; candidate end points are tried one ring at a time.</dd>
+<dt>Minimum trajectory length (L<sub>min</sub>)</dt><dd>R × the smallest gap between neighbouring headings; sets the first ring.</dd>
+<dt>Turning radius (R)</dt><dd>The tightest radius any arc may have; a lower bound, not the radius actually used.</dd>
+<dt>Tangent length (t)</dt><dd>Distance from the lines' intersection to where the arc touches each line; t = r·tan(Δθ/2).</dd>
+<dt>Angle bin</dt><dd>smac's name for a heading index; yaws are snapped to the nearest bin.</dd>
+</dl>
+
+<h2 id="sources">16. Sources</h2>
+<ul>
+<li>Pivtoraiko, M. &amp; Kelly, A. (2005), <a href="https://www.ri.cmu.edu/pub_files/pub4/pivtoraiko_mihail_2005_1/pivtoraiko_mihail_2005_1.pdf"><em>Generating Near Minimal Control Sets for Constrained Motion Planning in Discrete State Spaces</em></a>. The method this generator follows.</li>
+<li>Nav2 upstream generator README: <a href="https://github.com/ros-navigation/navigation2/blob/main/nav2_smac_planner/lattice_primitives/README.md">nav2_smac_planner/lattice_primitives/README.md</a>. Our code descends from it; upstream has since added <code>trajectory_distinctness_ratio</code>.</li>
+<li>In repo: <code>lattice_primitives/{lattice_generator,trajectory_generator,trajectory,helper,generate_motion_primitives}.py</code>, <code>smac_planner/src/nav2_smac_planner/{node_lattice,smac_planner_lattice}.cpp</code>, <code>include/nav2_smac_planner/utils.hpp</code>, <code>smac_planner/README.md</code>.</li>
+</ul>
+
+</main>
+</body>
+</html>

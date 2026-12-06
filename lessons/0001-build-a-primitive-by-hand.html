@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build A Primitive</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<p class="meta">Lesson 1 · about 15 minutes</p>
+<h1>Build a primitive by hand</h1>
+<p class="subtitle">Today's win: given a start heading, an end cell, an end heading and the turning radius, you can say whether the generator can build that primitive, and what its radius and length will be.</p>
+
+<p>Why this one first: every other part of the generator (rings, the minimality filter, mirroring, the numbers smac reads) is built on this single construction. Once you can do it on paper, the 104 primitives in your regenerated <code>output_diff.json</code> (R = 0.24 m) stop being magic.</p>
+
+<h2>The three formulas</h2>
+<p>A primitive is <em>straight → arc → straight</em>. Draw a line through the start along the start heading and one through the end point along the end heading; they meet at <span class="math">I</span>. Let <span class="math">d<sub>1</sub> = |I − start|</span>, <span class="math">d<sub>2</sub> = |end − I|</span> and <span class="math">Δθ</span> the heading change.</p>
+<span class="eq">feasible ⇔ min(d<sub>1</sub>, d<sub>2</sub>) ≥ R · tan(Δθ/2)</span>
+<span class="eq">r = min(d<sub>1</sub>, d<sub>2</sub>) / tan(Δθ/2)</span>
+<span class="eq">length = r·Δθ + |d<sub>1</sub> − d<sub>2</sub>|</span>
+<p>The first line comes from equal tangent lengths: a circle of radius <span class="math">r</span> touching both lines touches each at <span class="math">r·tan(Δθ/2)</span> from <span class="math">I</span>. The full derivation, with a drawing, is in <a href="../reference/lattice-primitives-explained.html#geometry">the reference, section 6</a>.</p>
+
+<div class="callout"><p>One more condition: <span class="math">I</span> must be <em>ahead</em> of the start and <em>behind</em> the end. If the lines meet behind the robot, no forward primitive exists.</p></div>
+
+<h2>Predict, then check</h2>
+<p>Use <span class="math">R = 0.24</span> m (our diff config) and start heading 0°. For each case, write down your answer <strong>before</strong> opening it. tan(22.5°) = 0.414, tan(13.28°) = 0.236; 26.57° is the heading through the cell (2, 1).</p>
+
+<div class="quiz-q" style="padding-bottom:4px">
+<p class="prompt">Case A: end (0.20, 0.10), end heading 45°.</p>
+<details><summary>Answer</summary><p>Line 2 is <span class="math">y = x − 0.10</span>, so <span class="math">I = (0.10, 0)</span>, <span class="math">d<sub>1</sub> = 0.100</span>, <span class="math">d<sub>2</sub> = 0.141</span>. Bound 0.24 × 0.414 = 0.099 ≤ 0.100, so it is <strong>feasible</strong>, only just. <span class="math">r = 0.100 / 0.414 = 0.241</span>, length = 0.241 × 0.785 + 0.041 = <strong>0.231 m</strong>. This primitive is in the R = 0.24 <code>output_diff.json</code>.</p></details>
+</div>
+<div class="quiz-q" style="padding-bottom:4px">
+<p class="prompt">Case B: end (0.15, 0.05), end heading 26.57°.</p>
+<details><summary>Answer</summary><p>Line 2 has slope 0.5 and meets the x-axis at <span class="math">I = (0.05, 0)</span>. <span class="math">d<sub>1</sub> = 0.050</span>, <span class="math">d<sub>2</sub> = 0.112</span>. Bound 0.24 × 0.236 = 0.057 &gt; 0.050, so it is <strong>not feasible</strong>: the arc would need a radius of about 0.21 m.</p></details>
+</div>
+<div class="quiz-q" style="padding-bottom:4px">
+<p class="prompt">Case C: end (0.25, 0.05), end heading 26.57°.</p>
+<details><summary>Answer</summary><p><span class="math">I = (0.15, 0)</span>, <span class="math">d<sub>1</sub> = 0.150</span>, <span class="math">d<sub>2</sub> = 0.112</span>. Feasible: <span class="math">r = 0.112 / 0.236 = 0.474</span>, length = 0.474 × 0.464 + 0.038 = <strong>0.258 m</strong>.</p>
+<p><strong>But it is not in <code>output_diff.json</code>.</strong> It first drives 0.038 m straight, then curves gently; at <span class="math">x = 0.10</span> it is only about 4 mm off the x-axis with yaw about 7.5°. That is within half a cell (25 mm) and half a heading bin (11.25°) of the kept straight primitive's end pose (0.10, 0, 0°), so the minimality filter drops it. Geometrically valid does not mean kept. That filter is lesson 2.</p></details>
+</div>
+
+<h2>Check yourself with the calculator</h2>
+<p>Same construction as <code>trajectory_generator.py</code> (ideal geometry, without the code's 5-decimal rounding). Try your own cases; try making Case B feasible by moving the end point.</p>
+<div class="calc" id="calc">
+<div class="row">
+<label>start heading (°)<input id="th0" type="number" step="any" value="0"></label>
+<label>end x (m)<input id="px" type="number" step="0.05" value="0.20"></label>
+<label>end y (m)<input id="py" type="number" step="0.05" value="0.10"></label>
+<label>end heading (°)<input id="th1" type="number" step="any" value="45"></label>
+<label>R (m)<input id="R" type="number" step="0.01" value="0.24"></label>
+</div>
+<p style="margin:.6rem 0 0"><button id="go" type="button">Build primitive</button></p>
+<div class="out" id="out"></div>
+<svg id="plot" viewBox="0 0 320 240" class="hidden" role="img" aria-label="Primitive plot"></svg>
+</div>
+
+<h2>Retrieval quiz</h2>
+<p>Answer from memory. Some questions reach back to the earlier discussion about headings and the minimum trajectory length.</p>
+
+<div class="quiz-q" data-answer="1">
+<p class="prompt">1. With R = 0.24 m and 16 headings, what is the minimum trajectory length?</p>
+<button class="opt">About 0.19 metres</button>
+<button class="opt">About 0.08 metres</button>
+<button class="opt">About 0.24 metres</button>
+<button class="opt">About 0.05 metres</button>
+<p class="why">L<sub>min</sub> = R × smallest heading gap = 0.24 × 18.43° (0.322 rad) = 0.077 m, so the first ring is 2 cells out.</p>
+</div>
+
+<div class="quiz-q" data-answer="2">
+<p class="prompt">2. Why do the wavefronts start at L<sub>min</sub> instead of one cell out?</p>
+<button class="opt">The costmap cannot store cells that small</button>
+<button class="opt">Rotations in place need a longer runway</button>
+<button class="opt">Short straights would block every turning primitive</button>
+<button class="opt">The JSON format rejects very short trajectories</button>
+<p class="why">The straight is kept first on a ring. A turn survives only if it has yawed more than half a bin (π/N) by the time it passes the straight's end; after L<sub>min</sub> a tightest turn has yawed Δθ<sub>min</sub> &gt; π/N. With a large R and a 1-cell straight, turns would pass it almost straight and all be rejected.</p>
+</div>
+
+<div class="quiz-q" data-answer="0">
+<p class="prompt">3. <code>num_of_headings: 20</code> produces how many headings?</p>
+<button class="opt">Exactly sixteen headings</button>
+<button class="opt">Exactly twenty headings</button>
+<button class="opt">Exactly eight headings</button>
+<button class="opt">Exactly forty headings</button>
+<p class="why">k = ⌊20/8⌋ = 2, and a square of half-side 2 has 16 border points. The mirroring code still assumes 20, so use multiples of 8.</p>
+</div>
+
+<div class="quiz-q" data-answer="3">
+<p class="prompt">4. A circle of radius r touches two lines that meet at I, with heading change Δθ. How far from I are the touch points?</p>
+<button class="opt">r · sin(Δθ/2)</button>
+<button class="opt">r · cos(Δθ/2)</button>
+<button class="opt">r / tan(Δθ/2)</button>
+<button class="opt">r · tan(Δθ/2)</button>
+<p class="why">Half-angle at the centre is Δθ/2, opposite side t, adjacent side r: t = r·tan(Δθ/2). The code's R / tan(α/2), with α = π − Δθ, is the same quantity.</p>
+</div>
+
+<div class="quiz-q" data-answer="2">
+<p class="prompt">5. When does the minimality filter reject a candidate?</p>
+<button class="opt">When its radius equals the minimum turning radius</button>
+<button class="opt">When its end point lies on a later ring</button>
+<button class="opt">When it passes close to a kept end pose</button>
+<button class="opt">When it turns more than ninety degrees overall</button>
+<p class="why">Within res/2 of a kept end point and within π/N of its yaw: the candidate is treated as composable from that primitive (Case C above).</p>
+</div>
+
+<div class="quiz-q" data-answer="1">
+<p class="prompt">6. Which smac plugin do the Steady and Agile nav modes load?</p>
+<button class="opt">SmacPlannerLattice, which loads output_diff.json primitives</button>
+<button class="opt">SmacPlannerHybrid, which ignores lattice files</button>
+<button class="opt">SmacPlannerLattice, which loads output.json primitives</button>
+<button class="opt">SmacPlanner2D, which ignores lattice files</button>
+<p class="why"><code>move_base.launch:13</code> maps <code>smac</code> to <code>SmacPlannerHybrid</code>. The lattice plugin only runs via <code>smac_planner.launch planner:=lattice</code>.</p>
+</div>
+<p class="quiz-score" data-quiz-score></p>
+
+<h2>Read next</h2>
+<p><strong>Primary source:</strong> Pivtoraiko &amp; Kelly, <a href="https://www.ri.cmu.edu/pub_files/pub4/pivtoraiko_mihail_2005_1/pivtoraiko_mihail_2005_1.pdf"><em>Generating Near Minimal Control Sets for Constrained Motion Planning in Discrete State Spaces</em></a> (2005). Read the introduction and the section that defines the control set; skip the proofs on a first pass. Then skim the <a href="https://github.com/ros-navigation/navigation2/blob/main/nav2_smac_planner/lattice_primitives/README.md">Nav2 generator README</a>, which our code descends from.</p>
+<p>Reference: <a href="../reference/lattice-primitives-explained.html">Lattice primitives, explained</a> (the shareable document).</p>
+
+<footer class="next">
+<p><strong>Stuck or curious?</strong> Ask me follow-up questions in Claude Code: "why is Case C dropped", "derive the tangent length", "show me which primitives start at 26.57°". Next lesson: the minimality filter, and predicting how many primitives a config produces.</p>
+</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/primitive.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var deg = Math.PI / 180;
+  function draw(p, sol) {
+    var svg = $('plot');
+    var pts = Primitive.sample(p, sol, 40);
+    if (!pts.length) { svg.classList.add('hidden'); return; }
+    var xs = pts.map(function (q) { return q[0]; }).concat([0]);
+    var ys = pts.map(function (q) { return q[1]; }).concat([0]);
+    var minx = Math.min.apply(null, xs), maxx = Math.max.apply(null, xs);
+    var miny = Math.min.apply(null, ys), maxy = Math.max.apply(null, ys);
+    var span = Math.max(maxx - minx, maxy - miny, 1e-3);
+    var s = 200 / span, ox = 60 - minx * s, oy = 200 + miny * s;
+    function X(x) { return (ox + x * s).toFixed(1); }
+    function Y(y) { return (oy - y * s).toFixed(1); }
+    var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + X(q[0]) + ' ' + Y(q[1]); }).join(' ');
+    var h = '<path d="' + d + '" fill="none" class="a" stroke-width="3"/>';
+    h += '<circle cx="' + X(0) + '" cy="' + Y(0) + '" r="4" class="ff"/>';
+    h += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="4" class="ff"/>';
+    if (sol.I) h += '<circle cx="' + X(sol.I[0]) + '" cy="' + Y(sol.I[1]) + '" r="3.5" class="fb"/><text x="' + (+X(sol.I[0]) + 6) + '" y="' + (+Y(sol.I[1]) + 16) + '">I</text>';
+    svg.innerHTML = h;
+    svg.classList.remove('hidden');
+  }
+  function run() {
+    var p = { th0: +$('th0').value * deg, x: +$('px').value, y: +$('py').value, th1: +$('th1').value * deg, R: +$('R').value };
+    var s = Primitive.solve(p), o;
+    if (!s.valid) {
+      o = 'NOT FEASIBLE\n' + s.reason;
+      if (s.d1 !== undefined) o += '\nd1 = ' + s.d1.toFixed(4) + '  d2 = ' + s.d2.toFixed(4);
+    } else if (s.straightOnly) {
+      o = 'FEASIBLE - straight line only\nlength = ' + s.total.toFixed(4) + ' m';
+    } else {
+      o = 'FEASIBLE (' + (s.left ? 'left' : 'right') + ' turn of ' + (Math.abs(s.turn) / deg).toFixed(2) + '°)\n' +
+        'I = (' + s.I[0].toFixed(4) + ', ' + s.I[1].toFixed(4) + ')   d1 = ' + s.d1.toFixed(4) + '   d2 = ' + s.d2.toFixed(4) + '\n' +
+        'bound R*tan(dθ/2) = ' + s.tmin.toFixed(4) + '   t = ' + s.t.toFixed(4) + '\n' +
+        'r = ' + s.r.toFixed(4) + '   arc = ' + s.arc.toFixed(4) + '   straight = ' + (s.s1 + s.s2).toFixed(4) + '   total = ' + s.total.toFixed(4) + ' m';
+    }
+    $('out').textContent = o;
+    draw(p, s);
+  }
+  $('go').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

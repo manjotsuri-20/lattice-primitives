@@ -1,0 +1,25 @@
+<svg viewBox="0 0 420 420" role="img" aria-label="Primitive construction: two heading lines, their intersection, equal tangent lengths, and the arc">
+<circle cx="60" cy="118.6" r="241.4" fill="none" class="faint" stroke-width="1" stroke-dasharray="3 5"/>
+<line x1="20" y1="360" x2="400" y2="360" class="faint" stroke-width="1.2"/>
+<line x1="120" y1="400" x2="330" y2="190" class="faint" stroke-width="1.2"/>
+<line x1="60" y1="360" x2="60" y2="118.6" class="b" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="230.7" y1="289.3" x2="60" y2="118.6" class="b" stroke-width="1" stroke-dasharray="5 4"/>
+<path d="M60 360 A241.4 241.4 0 0 0 230.7 289.3" fill="none" class="a" stroke-width="4"/>
+<line x1="230.7" y1="289.3" x2="260" y2="260" class="c" stroke-width="4"/>
+<line x1="60" y1="360" x2="160" y2="360" class="line" stroke-width="1.5" stroke-dasharray="2 3"/>
+<line x1="160" y1="360" x2="230.7" y2="289.3" class="line" stroke-width="1.5" stroke-dasharray="2 3"/>
+<circle cx="60" cy="360" r="5" class="ff"/>
+<circle cx="160" cy="360" r="5" class="fb"/>
+<circle cx="260" cy="260" r="5" class="ff"/>
+<circle cx="230.7" cy="289.3" r="4" class="fa"/>
+<circle cx="60" cy="118.6" r="4" class="fb"/>
+<text x="30" y="405">O = arc start (0, 0), θs = 0°</text>
+<text x="150" y="380">I (0.10, 0)</text>
+<text x="268" y="262">P (0.20, 0.10), θe = 45°</text>
+<text x="238" y="300">arc end (0.171, 0.071)</text>
+<text x="68" y="112">C (0, 0.241)</text>
+<text x="70" y="240">r = 0.241</text>
+<text x="72" y="380">d1 = 0.100</text>
+<text x="200" y="330">d2 = 0.141</text>
+<text x="20" y="30">blue = arc · green = final straight · dashed = tangent lines</text>
+</svg>
